@@ -67,17 +67,40 @@ input{font:inherit;padding:10px;border-radius:12px;width:min(80%,290px);user-sel
 .carteRang small{font-size:.8rem}
 #jouerClasse{position:fixed;right:20px;bottom:20px;background:#ffd500;color:#0d0926;font-size:1.5rem;padding:14px 30px;z-index:4}
 @media(max-width:800px){#grilleRangs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#menu{display:block;background:linear-gradient(135deg,#071b4d,#124ea6 55%,#071b4d);color:#fff;overflow:hidden}
+#lobbyContent{position:absolute;inset:0;overflow:hidden}
+#lobbyTop{position:absolute;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:12px;padding:8px 12px;background:#071b4dcc;z-index:2}
+#joueurMini{display:flex;align-items:center;gap:8px;min-width:170px}
+#avatarMini{width:48px;height:48px;background:#38e8c6;border:2px solid #0d0926;border-radius:12px}
+#joueurMini strong,#joueurMini small{display:block}
+#trophees{position:static;background:#0d0926;border-radius:12px;padding:8px 14px;color:#ffd21f;font-size:.9rem}
+#devises{margin-left:auto;display:flex;gap:12px;color:#ffd21f}
+#info{position:absolute;top:70px;left:50%;transform:translateX(-50%);max-width:80%;font-size:.75rem;text-align:center;z-index:1}
+#menuGauche,#menuDroit{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:2}
+#menuGauche{left:14px}#menuDroit{right:14px}
+#menuGauche button,#menuDroit button{width:120px;min-height:48px;background:#0d0926cc;border:2px solid #5db9ff;font-size:.9rem}
+#sceneHero{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:1}
+#vitrine{width:min(36vh,300px);height:min(36vh,300px);background:radial-gradient(ellipse 60% 14% at 50% 86%,#38e8c6 98%,#0000)}
+#nom{max-width:420px;font-size:.9rem;text-align:center}
+#mode{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(360px,42vw);background:#0d0926dd;border:2px solid #5db9ff;font-size:.9rem;z-index:2}
+#menu #jouer{position:absolute;right:18px;bottom:18px;width:190px;background:#ffd500;color:#0d0926;font-size:1.6rem;padding:16px;z-index:3;border:3px solid #0d0926}
+#passCarte{position:absolute;left:18px;bottom:18px;width:190px;background:#0d0926dd;border:2px solid #ffd500;color:#ffd21f;font-size:.9rem;padding:12px;z-index:2}
+@media(max-height:520px){#lobbyTop{height:52px;padding:4px 8px}#avatarMini{width:38px;height:38px}#menuGauche button,#menuDroit button{width:100px;min-height:38px;font-size:.75rem}#vitrine{width:160px;height:160px}#mode{bottom:10px;width:300px;font-size:.75rem}#menu #jouer,#passCarte{bottom:10px;width:150px;font-size:.8rem;padding:8px}#menu #jouer{font-size:1.1rem}}
 </style>
 </head>
 <body>
 <div id="tourne">Tourne ton téléphone à l’horizontale pour jouer.</div>
 <canvas id="c"></canvas>
 <button id="quitter" style="display:none;position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));width:auto;padding:6px 14px">Quitter la partie</button>
-<div id="menu"><div id="trophees"></div><p id="info">Choisis un mode et combats.</p>
-<div class="ligne"><canvas id="vitrine" width="300" height="300"></canvas></div>
-<p id="nom"></p><button id="mode"></button>
-<div class="ligne"><button class="m" id="bout">Boutique</button><button class="m" id="route">Trophées</button><button class="m" id="comptes">Comptes</button><button class="m" id="pass">Pass</button><button class="m" id="heros">Héros</button></div>
-<button id="jouer">Combattre</button><button id="classe" style="position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));width:auto;padding:6px 12px;font-size:.95rem"></button></div>
+<div id="menu"><div id="lobbyContent">
+<header id="lobbyTop"><div id="joueurMini"><canvas id="avatarMini" width="80" height="80"></canvas><div><strong id="pseudo"></strong><small id="niveau"></small></div></div><div id="trophees"></div><div id="devises"><span id="argent"></span><span id="xp"></span></div></header>
+<p id="info"></p>
+<nav id="menuGauche"><button class="m" id="bout">Boutique</button><button class="m" id="heros">Héros</button><button class="m" id="route">Trophées</button></nav>
+<nav id="menuDroit"><button class="m" id="comptes">Comptes</button><button class="m" id="pass">Pass</button><button class="m" id="classe">Classé</button></nav>
+<div id="sceneHero"><canvas id="vitrine" width="300" height="300"></canvas><p id="nom"></p></div>
+<button id="mode"></button><button id="passCarte"></button><button id="jouer">PLAY</button>
+</div></div>
 <div id="panneau"></div>
 <script>
 const P=[{n:'Zip',d:'éclairs, gadget : bond',c:'#ff5d8f',pv:3200,v:230,deg:300,nb:3,e:.35,port:300,r:.9},
@@ -137,9 +160,11 @@ if(s.style===9){c.beginPath();c.arc(x,y-13,23,0,6.29);c.strokeStyle=col;c.lineWi
 const RANGS=['Bronze','Argent','Or','Diamant','Mythique','Légendaire','Master','Pro'],rang=p=>Math.min(RANGS.length-1,Math.floor(p/100));
 const COULEURS_RANGS=['#8d89a8','#c0c0c0','#ffd21f','#5db9ff','#c084fc','#ff5a4d','#b44dff','#38e8c6'];
 let classe=false,modeAvant=0;
-function lobby(){const a=cpt();el('classe').textContent='Classé : '+RANGS[rang(a.cl||0)]+' ('+(a.cl||0)+')';el('info').textContent='Rangs : '+RANGS.join(' → ');
+function lobby(){const a=cpt();el('classe').textContent='Classé : '+RANGS[rang(a.cl||0)];el('classe').title='Rang : '+RANGS[rang(a.cl||0)]+' ('+(a.cl||0)+' points)';el('info').textContent='Rangs : '+RANGS.join(' → ');
 const v=el('vitrine').getContext('2d');v.setTransform(3.6,0,0,3.6,150,165);v.clearRect(-60,-60,120,120);robot(v,0,0,choisi,a.e[choisi]);
-el('nom').textContent=P[choisi].n+' : '+P[choisi].d;el('mode').textContent='Mode : '+MODES[mode];el('trophees').textContent=S.a+' | Trophées : '+a.t+' | Argent : '+a.p+' $'}
+const av=el('avatarMini').getContext('2d');av.setTransform(1,0,0,1,0,0);av.clearRect(0,0,80,80);av.setTransform(.8,0,0,.8,40,45);robot(av,0,0,choisi,a.e[choisi]);
+el('pseudo').textContent=S.a;el('niveau').textContent='Niveau '+(Math.floor((a.x||0)/100)+1);el('trophees').textContent=a.t+' trophées';el('argent').textContent=a.p+' $';el('xp').textContent=(a.x||0)+' XP';el('passCarte').textContent='Pass : '+(a.x||0)+' XP';
+el('nom').textContent=P[choisi].n+' : '+P[choisi].d;el('mode').textContent='Mode : '+MODES[mode]}
 function panneau(titre,liste){const p=el('panneau');p.textContent='';p.style.display='flex';const h=document.createElement('h1');h.textContent=titre;p.append(h);
 for(const[t,f,sk]of[...liste,['Retour',()=>{p.style.display='none'}]]){const b=document.createElement('button');b.textContent=t;b.onclick=f;
 if(sk!==undefined){const v=document.createElement('canvas');v.width=v.height=160;v.style.cssText='width:80px;height:80px;vertical-align:middle;margin-right:12px';const c=v.getContext('2d');c.setTransform(2.2,0,0,2.2,80,88);robot(c,0,0,...(Array.isArray(sk)?sk:[choisi,sk]));b.prepend(v)}p.append(b)}}
@@ -174,7 +199,7 @@ function comptes(){panneau('Comptes',Object.keys(S.c).map(n=>[n+' : '+S.c[n].t+'
 const i=document.createElement('input');i.placeholder='Pseudo du nouveau compte';i.maxLength=14;const b=document.createElement('button');b.textContent='Créer le compte';
 b.onclick=()=>{const n=i.value.trim();if(n&&n!=='__proto__'){S.a=n;cpt();sauver();lobby();comptes()}};el('panneau').append(i,b)}
 
-el('mode').onclick=()=>{mode=(mode+1)%MODES.length;lobby()};el('bout').onclick=boutique;el('route').onclick=route;el('comptes').onclick=comptes;el('pass').onclick=passe;el('heros').onclick=heros;el('jouer').onclick=lancer;el('classe').onclick=ecranClasses;lobby();
+el('mode').onclick=()=>{mode=(mode+1)%MODES.length;lobby()};el('bout').onclick=boutique;el('route').onclick=route;el('comptes').onclick=comptes;el('pass').onclick=passe;el('passCarte').onclick=passe;el('heros').onclick=heros;el('jouer').onclick=lancer;el('classe').onclick=ecranClasses;lobby();
 const dans=(x,y,[a,b,w,h],m=0)=>x>a-m&&x<a+w+m&&y>b-m&&y<b+h+m;
 const libre=(x,y,m)=>x>m&&y>m&&x<W-m&&y<W-m&&!murs.some(z=>dans(x,y,z,m))&&!(m&&eau.some(z=>dans(x,y,z,m)));
 function creer(t,x,y,bot,eq,sk=0){return{...P[t],t,kind:t%4,sk,x,y,sx:x,sy:y,butin:0,bot,eq,max:P[t].pv,mun:3,att:0,sup:0,hyp:0,ht:0,gad:3,gt:0,calme:0,vu:0,dir:Math.random()*6.28,chg:0}}
