@@ -87,6 +87,26 @@ input{font:inherit;padding:10px;border-radius:12px;width:min(80%,290px);user-sel
 #menu #jouer{position:absolute;right:18px;bottom:18px;width:190px;background:#ffd500;color:#0d0926;font-size:1.6rem;padding:16px;z-index:3;border:3px solid #0d0926}
 #passCarte{position:absolute;left:18px;bottom:18px;width:190px;background:#0d0926dd;border:2px solid #ffd500;color:#ffd21f;font-size:.9rem;padding:12px;z-index:2}
 @media(max-height:520px){#lobbyTop{height:52px;padding:4px 8px}#avatarMini{width:38px;height:38px}#menuGauche button,#menuDroit button{width:100px;min-height:38px;font-size:.75rem}#vitrine{width:160px;height:160px}#mode{bottom:10px;width:300px;font-size:.75rem}#menu #jouer,#passCarte{bottom:10px;width:150px;font-size:.8rem;padding:8px}#menu #jouer{font-size:1.1rem}}
+
+#ecranClasse{position:absolute;inset:0;display:flex;background:#101b0d;color:#fff;overflow:hidden}
+#classeLateral{width:190px;background:#1d1646;border-right:3px solid #0d0926;padding:14px;display:flex;flex-direction:column;gap:12px;z-index:2}
+#classeLateral h2{margin:0;color:#ffd21f}
+#passProCarte{background:#0d0926;border:2px solid #ffd500;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+#classePrincipal{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#2c4a1c,#101b0d 70%);overflow:hidden}
+#logoClasse{position:absolute;top:14px;right:18px;color:#ff5a4d;font-size:2rem;font-weight:900;text-align:right;text-shadow:3px 3px #0d0926;transform:rotate(-5deg)}
+#saisonClasse{position:absolute;top:16px;left:18px;color:#ffd21f}
+#badgeClasse{width:180px;height:180px;border-radius:50%;border:8px solid #0d0926;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 8px #ffd21f55}
+#badgeIcon{font-size:4rem}
+#badgeNom{font-size:2rem;color:#0d0926;font-weight:900}
+#classePrecedent,#classeSuivant{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:#0d0926cc;color:#fff;border:2px solid #ffd21f}
+#classePrecedent{left:18px}#classeSuivant{right:18px}
+#texteClasse{max-width:420px;text-align:center;font-size:.9rem}
+#tousRangs{position:absolute;bottom:18px;left:18px;right:180px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#tousRangs span{background:#0d0926aa;border:1px solid #5db9ff;border-radius:8px;padding:4px 8px;font-size:.7rem}
+#tousRangs span.actif{background:#ffd500;color:#0d0926}
+#jouerClasse{position:absolute;right:18px;bottom:18px;background:#ffd500;color:#0d0926;font-size:1.4rem;padding:14px 30px;border:3px solid #0d0926;z-index:3}
+@media(max-width:800px){#classeLateral{width:130px;padding:8px}#badgeClasse{width:130px;height:130px}#logoClasse{font-size:1.3rem}#tousRangs{right:140px}}
+#passProCarte strong{color:#ffd21f}#passProCarte span{font-size:.8rem}
 </style>
 </head>
 <body>
@@ -133,7 +153,7 @@ b10=[[930,200,140,260],[1540,930,260,140],[930,1540,140,260],[200,930,260,140],[
 let cristaux=[],cristalTemps=120,razzia=[],razziaTemps=150,boites=[],messageJeu='',messageTemps=0;
 let J=[],B=[],morts=[],balle=null,score=[0,0],moi,jeu=false,zone,L,H,ech,touches={},gauche=null,droite=null,choisi=0,mode=0;
 let S={a:'Joueur',c:{}};try{S=JSON.parse(localStorage.getItem('arene'))||S}catch(e){}
-const cpt=()=>{if(!S.c[S.a]){let t=0;try{if(S.a==='Joueur')t=+localStorage.getItem('trophees')||0}catch(e){}S.c[S.a]={t,p:0,s:[],e:Array(60).fill(0),r:[]}}return S.c[S.a]};
+const cpt=()=>{if(!S.c[S.a]){let t=0;try{if(S.a==='Joueur')t=+localStorage.getItem('trophees')||0}catch(e){}S.c[S.a]={t,p:0,s:[],e:Array(60).fill(0),r:[],xc:0,pc:[]}}return S.c[S.a]};
 const sauver=()=>{try{localStorage.setItem('arene',JSON.stringify(S))}catch(e){}};
 function taille(){const r=devicePixelRatio||1;L=cv.clientWidth;H=cv.clientHeight;cv.width=L*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);ech=Math.max(L,H)/900}
 addEventListener('resize',taille);taille();
@@ -159,7 +179,7 @@ if(s.style===7){F('#8d89a8',-20,-25,-16,-40,0,-46,16,-40,20,-25);R('#ffd23f',-4,
 if(s.style===9){c.beginPath();c.arc(x,y-13,23,0,6.29);c.strokeStyle=col;c.lineWidth=3;c.stroke();O('#ffd23f',0,-43,4)}}
 const RANGS=['Bronze','Argent','Or','Diamant','Mythique','Légendaire','Master','Pro'],rang=p=>Math.min(RANGS.length-1,Math.floor(p/100));
 const COULEURS_RANGS=['#8d89a8','#c0c0c0','#ffd21f','#5db9ff','#c084fc','#ff5a4d','#b44dff','#38e8c6'];
-let classe=false,modeAvant=0;
+let classe=false,modeAvant=0,rangVue=0;
 function lobby(){const a=cpt();el('classe').textContent='Classé : '+RANGS[rang(a.cl||0)];el('classe').title='Rang : '+RANGS[rang(a.cl||0)]+' ('+(a.cl||0)+' points)';el('info').textContent='Rangs : '+RANGS.join(' → ');
 const v=el('vitrine').getContext('2d');v.setTransform(3.6,0,0,3.6,150,165);v.clearRect(-60,-60,120,120);robot(v,0,0,choisi,a.e[choisi]);
 const av=el('avatarMini').getContext('2d');av.setTransform(1,0,0,1,0,0);av.clearRect(0,0,80,80);av.setTransform(.8,0,0,.8,40,45);robot(av,0,0,choisi,a.e[choisi]);
@@ -172,10 +192,12 @@ function boutique(){const a=cpt();panneau('Boutique de '+P[choisi].n+' : '+a.p+'
 return[skin.n+' : '+((a.e[choisi]||0)===i?'équipé':ok?'équiper':prix+' $'),()=>{if(!ok){if(a.p<prix)return;a.p-=prix;a.s.push(k)}a.e[choisi]=i;sauver();lobby();boutique()},[choisi,i]]}))}
 function route(){const a=cpt();panneau('Route des trophées',ROUTE.map(([t,p],i)=>[t+' trophées : '+p+' $'+(a.r.includes(i)?' (pris)':a.t>=t?' (récupérer)':''),()=>{if(a.t>=t&&!a.r.includes(i)){a.r.push(i);a.p+=p;sauver();lobby();route()}}]))}
 const PASS=[50,100,'0-1',100,150,'1-2',200,250,'2-3',500];
+const PASS_CLASSÉ=[100,150,200,250,300,400,500,750];
 function passe(){const a=cpt();a.x=a.x||0;a.pr=a.pr||[];
 panneau('Pass de combat : '+a.x+' XP',PASS.map((g,i)=>{const besoin=(i+1)*100,skin=typeof g==='string',[h,k]=skin?g.split('-').map(Number):[];
 const nom=skin?'tenue '+skinDe(h,k).n+' de '+P[h].n:g+' $';
 return['Palier '+(i+1)+' ('+besoin+' XP) : '+nom+(a.pr.includes(i)?' (pris)':a.x>=besoin?' (récupérer)':''),()=>{if(a.x<besoin||a.pr.includes(i))return;a.pr.push(i);if(!skin)a.p+=g;else if(a.s.includes(g))a.p+=150;else a.s.push(g);sauver();lobby();passe()}]}))}
+function passeClasse(){const a=cpt();a.xc=a.xc||0;a.pc=a.pc||[];panneau('Battle Pass Classé : '+(a.xc||0)+' XP',PASS_CLASSÉ.map((g,i)=>{const besoin=(i+1)*100,pris=a.pc.includes(i);return['Palier '+(i+1)+' ('+besoin+' XP) : '+g+' $'+(pris?' (pris)':a.xc>=besoin?' (récupérer)':''),()=>{if(a.xc<besoin||pris)return;a.pc.push(i);a.p+=g;sauver();lobby();passeClasse()}]}))}
 const FICHE=P.map((h,i)=>[h.at?.l||h.d,['éclairs tout autour','grosse boule qui traverse tout','3 lasers à travers les murs','saut et frappe tout autour'][i%4],['bond','bombe','gros tir','bond et soin'][i%4]]);
 function heros(){const a=cpt(),p=el('panneau');p.textContent='';p.style.display='flex';const h=document.createElement('h1');h.textContent='60 héros — fiches de spécificité';p.append(h);const grille=document.createElement('div');grille.id='grilleHeros';
 P.forEach((hero,i)=>{const carte=document.createElement('article');carte.className='carteHero'+(choisi===i?' selectionne':'');carte.title='Voir les spécificités de '+hero.n;
@@ -192,14 +214,17 @@ for(let k=0;k<10;k++){const skin=skinDe(i,k),cle=i+'-'+k,possede=k===0||a.s.incl
 const portrait=document.createElement('canvas');portrait.width=180;portrait.height=140;const pc=portrait.getContext('2d');pc.setTransform(1.8,0,0,1.8,90,82);robot(pc,0,0,i,k);
 const nom=document.createElement('div');nom.className='nomSkin';nom.textContent=skin.n;const b=document.createElement('button');b.textContent=equipe?'Équipé':possede?'Équiper':SK[k][1]+' $';b.onclick=()=>{if(!possede){if(a.p<SK[k][1])return;a.p-=SK[k][1];a.s.push(cle)}a.e[i]=k;sauver();lobby();fiche(i)};carte.append(portrait,nom,b);grille.append(carte)}
 const retour=document.createElement('button');retour.textContent='Tous les héros';retour.onclick=heros;p.append(retour)}
-function ecranClasses(){const a=cpt(),p=el('panneau');p.textContent='';p.style.display='flex';const h=document.createElement('h1');h.textContent='Mode classé';p.append(h);const info=document.createElement('p');info.textContent='Ton rang : '+RANGS[rang(a.cl||0)]+' ('+(a.cl||0)+' points)';p.append(info);const grille=document.createElement('div');grille.id='grilleRangs';p.append(grille);
-RANGS.forEach((n,i)=>{const carte=document.createElement('div');carte.className='carteRang'+(rang(a.cl||0)===i?' selectionne':'');carte.style.background=COULEURS_RANGS[i];const ico=document.createElement('div');ico.className='icoRang';ico.textContent='★';const nom=document.createElement('strong');nom.textContent=n;const pts=document.createElement('small');pts.textContent=(i*100)+' points';carte.append(ico,nom,pts);grille.append(carte)});
-const retour=document.createElement('button');retour.textContent='Retour';retour.onclick=()=>p.style.display='none';p.append(retour);const jouer=document.createElement('button');jouer.textContent='Jouer';jouer.id='jouerClasse';jouer.onclick=()=>{p.style.display='none';modeAvant=mode;mode=4;classe=true;lancer()};p.append(jouer)}
+function ecranClasses(garder=false){const a=cpt(),p=el('panneau');if(!garder)rangVue=rang(a.cl||0);const vue=rangVue,ajouter=(parent,tag,id,texte)=>{const e=document.createElement(tag);if(id)e.id=id;if(texte!=null)e.textContent=texte;parent.append(e);return e};p.textContent='';p.style.display='flex';
+const ecran=ajouter(p,'div','ecranClasse'),lateral=ajouter(ecran,'aside','classeLateral'),principal=ajouter(ecran,'main','classePrincipal');
+ajouter(lateral,'h2',null,'CLASSEMENT');ajouter(lateral,'p',null,'Saison 1');const passCarte=ajouter(lateral,'div','passProCarte');ajouter(passCarte,'strong',null,'BATTLE PASS CLASSÉ');ajouter(passCarte,'span',null,(a.xc||0)+' XP · Niveau '+(Math.floor((a.xc||0)/100)+1));const passBtn=ajouter(passCarte,'button','passClasse','Ouvrir le battle pass');ajouter(lateral,'button','retourClasse','← Retour');
+ajouter(principal,'div','logoClasse','ARENA STARS');ajouter(principal,'div','saisonClasse','Mois 1 · Fin dans 1 M 18 J');ajouter(principal,'button','classePrecedent','←');const badge=ajouter(principal,'div','badgeClasse');badge.style.background=COULEURS_RANGS[vue];ajouter(badge,'div','badgeIcon','☠');ajouter(badge,'div','badgeNom',null,RANGS[vue]);ajouter(principal,'button','classeSuivant','→');ajouter(principal,'p','texteClasse','Atteignez la ligue PRO pour rejoindre le classement mondial');
+const tous=ajouter(principal,'div','tousRangs');RANGS.forEach((n,i)=>{const span=ajouter(tous,'span',null,n);if(i===vue)span.className='actif'});ajouter(principal,'button','jouerClasse','JOUER');
+passBtn.onclick=passeClasse;el('retourClasse').onclick=()=>p.style.display='none';el('classePrecedent').onclick=()=>{rangVue=(rangVue+RANGS.length-1)%RANGS.length;ecranClasses(true)};el('classeSuivant').onclick=()=>{rangVue=(rangVue+1)%RANGS.length;ecranClasses(true)};el('jouerClasse').onclick=()=>{p.style.display='none';modeAvant=mode;mode=4;classe=true;lancer()}}
 function comptes(){panneau('Comptes',Object.keys(S.c).map(n=>[n+' : '+S.c[n].t+' trophées',()=>{S.a=n;sauver();lobby();comptes()}]));
 const i=document.createElement('input');i.placeholder='Pseudo du nouveau compte';i.maxLength=14;const b=document.createElement('button');b.textContent='Créer le compte';
 b.onclick=()=>{const n=i.value.trim();if(n&&n!=='__proto__'){S.a=n;cpt();sauver();lobby();comptes()}};el('panneau').append(i,b)}
 
-el('mode').onclick=()=>{mode=(mode+1)%MODES.length;lobby()};el('bout').onclick=boutique;el('route').onclick=route;el('comptes').onclick=comptes;el('pass').onclick=passe;el('passCarte').onclick=passe;el('heros').onclick=heros;el('jouer').onclick=lancer;el('classe').onclick=ecranClasses;lobby();
+el('mode').onclick=()=>{mode=(mode+1)%MODES.length;lobby()};el('bout').onclick=boutique;el('route').onclick=route;el('comptes').onclick=comptes;el('pass').onclick=passe;el('passCarte').onclick=passe;el('heros').onclick=heros;el('jouer').onclick=lancer;el('classe').onclick=()=>ecranClasses();lobby();
 const dans=(x,y,[a,b,w,h],m=0)=>x>a-m&&x<a+w+m&&y>b-m&&y<b+h+m;
 const libre=(x,y,m)=>x>m&&y>m&&x<W-m&&y<W-m&&!murs.some(z=>dans(x,y,z,m))&&!(m&&eau.some(z=>dans(x,y,z,m)));
 function creer(t,x,y,bot,eq,sk=0){return{...P[t],t,kind:t%4,sk,x,y,sx:x,sy:y,butin:0,bot,eq,max:P[t].pv,mun:3,att:0,sup:0,hyp:0,ht:0,gad:3,gt:0,calme:0,vu:0,dir:Math.random()*6.28,chg:0}}
@@ -291,7 +316,7 @@ if(balle){for(const j of J)if(j.pv<=0){if(balle.p===j){balle.p=null;balle.vx=bal
 J=J.filter(j=>j.pv>0);for(const j of morts)j.r0-=dt;
 for(const j of morts.filter(j=>j.r0<=0)){j.x=j.sx;j.y=j.sy;j.pv=j.max;J.push(j)}morts=morts.filter(j=>j.r0>0);ballon(dt)}
 else if(mode===5||mode===6){for(const j of J)if(j.pv<=0){if(mode===6){for(let k=0;k<j.butin;k++)razzia.push({x:j.x+(Math.random()-.5)*60,y:j.y+(Math.random()-.5)*60,p:0});j.butin=0}j.x=j.sx;j.y=j.sy;j.pv=j.max}B=B.filter(b=>b.j!==j)}else{J=J.filter(j=>j.pv>0);if(moi.pv<=0)fin(false);else if(J.every(j=>j.eq===moi.eq))fin(true)}}
-function classement(gagne){if(!classe)return'';const a=cpt();a.cl=Math.max(0,(a.cl||0)+(gagne?25:-15));classe=false;mode=modeAvant;sauver();lobby();return gagne?' | Classé +25':' | Classé -15'}
+function classement(gagne){if(!classe)return'';const a=cpt();a.cl=Math.max(0,(a.cl||0)+(gagne?25:-15));a.xc=(a.xc||0)+(gagne?50:20);classe=false;mode=modeAvant;sauver();lobby();return gagne?' | Classé +25':' | Classé -15'}
 function fin(gagne){const rc=classement(gagne),a=cpt();a.t+=gagne?10:1;a.p+=gagne?40:10;a.x=(a.x||0)+(gagne?50:20);sauver();lobby();jeu=false;el('quitter').style.display='none';el('info').textContent=(gagne?'Victoire ! +10 trophées, +40 $, +50 XP':'Défaite. +1 trophée, +10 $, +20 XP')+rc;menu.style.display='flex'}
 function rond(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,6.29);g.fill()}
 const superXY=()=>[L-60,H-65],gadXY=()=>[L-60,H-155],hypXY=()=>[L-145,H-160];
