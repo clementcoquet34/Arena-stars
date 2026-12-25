@@ -126,9 +126,9 @@ if(s.style===5){F(vet,-4,-30,-2,-48,4,-30);R('#222',-18,-18,36,9,4);R(col,-20,-2
 if(s.style===6){F(vet,-18,-24,-12,-36,0,-39,12,-36,18,-24);R(vet,-20,-25,40,6,3);R('#222',4,-16,12,9,3)}
 if(s.style===7){F('#8d89a8',-20,-25,-16,-40,0,-46,16,-40,20,-25);R('#ffd23f',-4,-44,8,8,2);F(col,-18,-18,-24,-28,-20,-12);F(col,18,-18,24,-28,20,-12)}
 if(s.style===9){c.beginPath();c.arc(x,y-13,23,0,6.29);c.strokeStyle=col;c.lineWidth=3;c.stroke();O('#ffd23f',0,-43,4)}}
-const RANGS=['Bronze','Argent','Or','Diamant','Maître'],rang=p=>Math.min(4,Math.floor(p/100));
+const RANGS=['Bronze','Argent','Or','Diamant','Mythique','Légendaire','Master','Pro'],rang=p=>Math.min(RANGS.length-1,Math.floor(p/100));
 let classe=false,modeAvant=0;
-function lobby(){const a=cpt();el('classe').textContent='Classé : '+RANGS[rang(a.cl||0)]+' ('+(a.cl||0)+')';
+function lobby(){const a=cpt();el('classe').textContent='Classé : '+RANGS[rang(a.cl||0)]+' ('+(a.cl||0)+')';el('info').textContent='Rangs : '+RANGS.join(' → ');
 const v=el('vitrine').getContext('2d');v.setTransform(3.6,0,0,3.6,150,165);v.clearRect(-60,-60,120,120);robot(v,0,0,choisi,a.e[choisi]);
 el('nom').textContent=P[choisi].n+' : '+P[choisi].d;el('mode').textContent='Mode : '+MODES[mode];el('trophees').textContent=S.a+' | Trophées : '+a.t+' | Argent : '+a.p+' $'}
 function panneau(titre,liste){const p=el('panneau');p.textContent='';p.style.display='flex';const h=document.createElement('h1');h.textContent=titre;p.append(h);
