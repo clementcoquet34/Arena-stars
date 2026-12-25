@@ -133,6 +133,27 @@ input{font:inherit;padding:10px;border-radius:12px;width:min(80%,290px);user-sel
 #passProNiveaux span.actif{background:#38e8c6;color:#0d0926}
 #ouvrirBoitePro{background:#ffd500;color:#0d0926;border:3px solid #0d0926;padding:10px}
 @media(max-width:800px){#passProLateral{width:150px;padding:8px}#passProGrille{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#shopEcran{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(135deg,#124ea6,#071b4d);color:#fff;overflow:hidden}
+#shopTop{height:58px;display:flex;align-items:center;gap:12px;padding:8px 12px;background:#0d0926;z-index:2}
+#shopTop h1{margin:0;color:#fff;font-size:1.5rem}
+#shopTop span{color:#ffd21f;font-size:.9rem}
+#shopRetour,#shopHome{width:38px;height:38px;padding:0;border-radius:8px;background:#3b2f7d;color:#fff;border:2px solid #0d0926}
+#shopPrincipal{flex:1;overflow-x:auto;overflow-y:hidden;padding:14px}
+#shopOffres{display:flex;gap:14px;align-items:stretch;min-height:100%}
+#shopOffres article{min-width:220px;max-width:260px;border:3px solid #0d0926;border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#0d0926;text-align:center}
+#shopOffres article h2{margin:0;font-size:1.1rem}
+#shopOffres article p{margin:0;font-size:.8rem;max-width:none}
+#shopOffres article canvas{width:100%;height:150px;background:#0b2d68;border-radius:10px}
+#shopOffres article button{margin-top:auto;width:100%;padding:10px}
+#shopPromo{background:linear-gradient(180deg,#c084fc,#6d28d9);color:#fff}
+#shopPack{background:linear-gradient(180deg,#ffd21f,#f39c12)}
+.shopBoxIcon{font-size:3rem}
+#shopOffre{background:linear-gradient(180deg,#5db9ff,#1d5cff);color:#fff}
+#shopQuotidien{background:linear-gradient(180deg,#3b3566,#1d1646);color:#fff}
+#shopTabs{display:flex;justify-content:space-around;gap:8px;padding:10px;background:#0d0926;z-index:2}
+#shopTabs button{width:auto;flex:1;font-size:.8rem;padding:8px;background:#3b2f7d;color:#fff;border:2px solid #0d0926}
+@media(max-width:800px){#shopOffres article{min-width:180px}#shopTop span{font-size:.75rem}}
 </style>
 </head>
 <body>
@@ -214,8 +235,13 @@ el('nom').textContent=P[choisi].n+' : '+P[choisi].d;el('mode').textContent='Mode
 function panneau(titre,liste){const p=el('panneau');p.textContent='';p.style.display='flex';const h=document.createElement('h1');h.textContent=titre;p.append(h);
 for(const[t,f,sk]of[...liste,['Retour',()=>{p.style.display='none'}]]){const b=document.createElement('button');b.textContent=t;b.onclick=f;
 if(sk!==undefined){const v=document.createElement('canvas');v.width=v.height=160;v.style.cssText='width:80px;height:80px;vertical-align:middle;margin-right:12px';const c=v.getContext('2d');c.setTransform(2.2,0,0,2.2,80,88);robot(c,0,0,...(Array.isArray(sk)?sk:[choisi,sk]));b.prepend(v)}p.append(b)}}
-function boutique(){const a=cpt();panneau('Boutique de '+P[choisi].n+' : '+a.p+' $',SK.map(([n,prix],i)=>{const k=choisi+'-'+i,ok=!i||a.s.includes(k),skin=skinDe(choisi,i);
-return[skin.n+' : '+((a.e[choisi]||0)===i?'équipé':ok?'équiper':prix+' $'),()=>{if(!ok){if(a.p<prix)return;a.p-=prix;a.s.push(k)}a.e[choisi]=i;sauver();lobby();boutique()},[choisi,i]]}))}
+function boutique(){const a=cpt(),p=el('panneau');a.s=a.s||[];p.textContent='';p.style.display='flex';const ajouter=(parent,tag,id,texte)=>{const e=document.createElement(tag);if(id)e.id=id;if(texte!=null)e.textContent=texte;parent.append(e);return e},portrait=(parent,hero,skin)=>{const canvas=ajouter(parent,'canvas');canvas.width=160;canvas.height=140;const c=canvas.getContext('2d');c.setTransform(1.6,0,0,1.6,80,82);robot(c,0,0,hero,skin);return canvas};
+const ecran=ajouter(p,'div','shopEcran'),top=ajouter(ecran,'header','shopTop'),retour=ajouter(top,'button','shopRetour','←');ajouter(top,'h1',null,'SHOP');ajouter(top,'span','shopTrophees','◆ '+a.t);ajouter(top,'span','shopArgent','● '+a.p);ajouter(top,'span','shopXP','✦ '+(a.x||0));const home=ajouter(top,'button','shopHome','⌂');retour.onclick=home.onclick=()=>{p.style.display='none';lobby()};
+const principal=ajouter(ecran,'main','shopPrincipal'),offres=ajouter(principal,'div','shopOffres'),promo=ajouter(offres,'article','shopPromo');ajouter(promo,'h2',null,'COMPTES');ajouter(promo,'p',null,'Rejoins ton compte pour garder tes skins');portrait(promo,choisi,a.e[choisi]||0);const connecter=ajouter(promo,'button',null,'CONNECTER');connecter.onclick=comptes;
+const pack=ajouter(offres,'article','shopPack');ajouter(pack,'h2',null,'PACK SKINS');ajouter(pack,'p',null,'10 skins pour '+P[choisi].n);ajouter(pack,'div','shopBoxIcon','🎁');const voir=ajouter(pack,'button',null,'VOIR LES SKINS');voir.onclick=()=>fiche(choisi);
+const offre=ajouter(offres,'article','shopOffre'),skinIndex=a.e[choisi]||0,skin=skinDe(choisi,skinIndex);ajouter(offre,'h2',null,'OFFRE SPÉCIALE');portrait(offre,choisi,skinIndex);ajouter(offre,'p',null,skin.n);const prix=SK[skinIndex][1],cle=choisi+'-'+skinIndex,possede=skinIndex===0||a.s.includes(cle),acheter=ajouter(offre,'button','shopAcheter',(a.e[choisi]===skinIndex?'ÉQUIPÉ':possede?'ÉQUIPER':prix+' $'));acheter.onclick=()=>{if(!possede){if(a.p<prix)return;a.p-=prix;a.s.push(cle)}a.e[choisi]=skinIndex;sauver();lobby();boutique()};
+const quotidien=ajouter(offres,'article','shopQuotidien');ajouter(quotidien,'h2',null,'BOÎTE QUOTIDIENNE');ajouter(quotidien,'p',null,(a.caisses||0)+' boîte(s)');const ouvrir=ajouter(quotidien,'button',null,'OUVRIR');ouvrir.disabled=!a.caisses;ouvrir.onclick=()=>ouvrirBoite(false);
+const tabs=ajouter(ecran,'nav','shopTabs');[['OFFRES',()=>boutique()],['QUOTIDIEN',()=>boutique()],['SKINS',()=>fiche(choisi)],['RESSOURCES',()=>route()]].forEach(([nom,action])=>{const b=ajouter(tabs,'button',null,nom);b.onclick=action})}
 function route(){const a=cpt();panneau('Route des trophées',ROUTE.map(([t,p],i)=>[t+' trophées : '+p+' $'+(a.r.includes(i)?' (pris)':a.t>=t?' (récupérer)':''),()=>{if(a.t>=t&&!a.r.includes(i)){a.r.push(i);a.p+=p;sauver();lobby();route()}}]))}
 const PASS=[50,100,'0-1',100,150,'1-2',200,250,'2-3',500,'boîte','3-4','boîte','4-5','boîte','5-6'];
 const PASS_CLASSÉ=[100,150,200,250,300,400,500,750,'boîtePro','0-7','boîtePro','1-8','boîtePro','2-9','boîtePro','3-1'];
