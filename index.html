@@ -51,6 +51,14 @@ input{font:inherit;padding:10px;border-radius:12px;width:min(80%,290px);user-sel
 .portraitHero{display:block;width:100%;height:100%}
 .badgeHero{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:#ff5a4d;border:3px solid #0d0926;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}
 .nomHero{position:absolute;left:0;right:0;bottom:0;background:#050508;color:#ffd21f;text-align:center;font-size:1.1rem;padding:6px 4px;letter-spacing:1px}
+
+#grilleSkins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:min(100%,1100px)}
+.carteSkin{background:#0b2d68cc;border:2px solid #5db9ff;border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.carteSkin.selectionne{outline:3px solid #ffd21f}
+.carteSkin canvas{width:100%;height:110px;background:linear-gradient(180deg,#ffb52e,#d94b3c);border-radius:8px}
+.nomSkin{color:#ffd21f;text-align:center;font-size:.8rem}
+.carteSkin button{width:100%;padding:6px;font-size:.8rem}
+@media(max-width:800px){#grilleSkins{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -80,7 +88,8 @@ for(let i=4;i<60;i++){const pat=PAT[(i*5)%PAT.length],sp=SP[(i*3)%SP.length],n=p
 const COULEURS=['#ff5d8f','#ffa53d','#4db8ff','#b8f03a','#c084fc','#2dd4bf','#fb7185','#facc15'];
 P.forEach((h,i)=>h.at=AT[i]);
 P.push(...NOMS.map((n,j)=>{const i=j+4,at=AT[i];return{n,d:at.l,c:COULEURS[i%COULEURS.length],pv:2600+(i%10)*320,v:180+(i%8)*12,deg:at.deg,nb:at.n,e:.35,port:at.p,r:.8+(i%5)*.1,at}}));
-const SK=[['Origine',0],['Roi',100,'#ffd23f'],['Ninja',200,'#5a5470'],['Alien',300,'#3ddc84']];
+const SK=[['Origine',0],['Casquette',100],['Roi',200],['Ninja',300],['Alien',400],['Cyber',500],['Pirate',600],['Samouraï',700],['Ghost',800],['Galactique',900]];
+const skinDe=(t,sk=0)=>{sk=Math.max(0,Math.min(9,sk|0));const teinte=(t*37+sk*53)%360;return{n:SK[sk][0],c:sk===0?P[t].c:`hsl(${teinte},75%,55%)`,v:`hsl(${(teinte+45)%360},70%,42%)`,h:`hsl(${(teinte+180)%360},60%,30%)`,style:sk}};
 const ROUTE=[[20,50],[50,100],[100,150],[200,250],[350,400],[500,600],[1000,1000],[2500,2000],[5000,3000],[10000,5000],[25000,10000],[50000,20000],[75000,30000],[100000,50000]];
 const MODES=['Survie solo','Survie duo','Survie trio','Foot-héros 3 contre 3','Survivant 10 joueurs','Cristaux — équipe de 3','Razzia de gemmes'];
 let W=4200,C=2100;
@@ -93,28 +102,30 @@ b10=[[930,200,140,260],[1540,930,260,140],[930,1540,140,260],[200,930,260,140],[
 let cristaux=[],cristalTemps=120,razzia=[],razziaTemps=150;
 let J=[],B=[],morts=[],balle=null,score=[0,0],moi,jeu=false,zone,L,H,ech,touches={},gauche=null,droite=null,choisi=0,mode=0;
 let S={a:'Joueur',c:{}};try{S=JSON.parse(localStorage.getItem('arene'))||S}catch(e){}
-const cpt=()=>{if(!S.c[S.a]){let t=0;try{if(S.a==='Joueur')t=+localStorage.getItem('trophees')||0}catch(e){}S.c[S.a]={t,p:0,s:[],e:[0,0,0],r:[]}}return S.c[S.a]};
+const cpt=()=>{if(!S.c[S.a]){let t=0;try{if(S.a==='Joueur')t=+localStorage.getItem('trophees')||0}catch(e){}S.c[S.a]={t,p:0,s:[],e:Array(60).fill(0),r:[]}}return S.c[S.a]};
 const sauver=()=>{try{localStorage.setItem('arene',JSON.stringify(S))}catch(e){}};
 function taille(){const r=devicePixelRatio||1;L=cv.clientWidth;H=cv.clientHeight;cv.width=L*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);ech=Math.max(L,H)/900}
 addEventListener('resize',taille);taille();
-function robot(c,x,y,t,sk){sk=sk||0;const col=SK[sk][2]||P[t].c,n='#0d0926';
+function robot(c,x,y,t,sk){sk=sk||0;const s=skinDe(t,sk),col=s.c,vet=s.v,cheveux=s.h,n='#0d0926';
 const trace=k=>{c.fillStyle=k;c.fill();c.strokeStyle=n;c.lineWidth=2.5;c.stroke()};
 const R=(k,a,b,w,h,r=4)=>{c.beginPath();c.roundRect?c.roundRect(x+a,y+b,w,h,r):c.rect(x+a,y+b,w,h);trace(k)};
 const O=(k,a,b,r)=>{c.beginPath();c.arc(x+a,y+b,r,0,6.29);trace(k)};
 const F=(k,...p)=>{c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(x+p[i],y+p[i+1]);c.closePath();trace(k)};
 const look=t%4,peau=['#ffcf9e','#a86b45','#f2b48a','#d9925f'][look],l=look===1?15:11;
 R('#3b3566',-10,12,8,11);R('#3b3566',2,12,8,11);R(col,-l,0,l*2,16,7);
+if(s.style===2||s.style===7)R(vet,-l-2,2,l*2+4,6,3);if(s.style===3)R('#222',-l,4,l*2,5,2);if(s.style===5)R('#222',-l,5,l*2,4,2);if(s.style===6)R('#5a3a22',-l,4,l*2,4,2);
 const m=look===3?9:look===1?7:5;O(look===3?'#e8432f':peau,-l-4,9,m);O(look===3?'#e8432f':peau,l+4,9,m);
-O(peau,0,-13,17);
-if(look===0)F(col,-19,-13,-22,-34,-9,-27,-4,-40,4,-28,18,-36,17,-13,8,-22,-8,-21);
-if(look===1){F('#8d89a8',-19,-14,-17,-28,0,-34,17,-28,19,-14);R('#ffd23f',-4,-32,8,8,2)}
-if(look===2){F(col,-18,-18,-14,-30,6,-33,17,-24,18,-18);R(col,8,-21,18,6,3)}
-if(look===3){F('#3a2418',-16,-22,-10,-33,10,-33,16,-22);R(col,-18,-25,36,7,2);F(col,17,-22,28,-27,26,-15)}
-O('#fff',-6,-11,4.5);O('#fff',7,-11,4.5);c.fillStyle=n;c.fillRect(x-6,y-13,3,5);c.fillRect(x+6,y-13,3,5);
-c.beginPath();c.arc(x+1,y-5,5,.3,2.8);c.stroke();
-if(sk===1)F('#ffd23f',-11,-30,-13,-43,-5,-36,0,-45,5,-36,13,-43,11,-30);
-if(sk===2)R('#2b2740',-17,-9,34,11,5);
-if(sk===3){F(col,-10,-27,-18,-42,-13,-43,-5,-29);F(col,10,-27,18,-42,13,-43,5,-29);O(col,-16,-43,4);O(col,16,-43,4)}}
+if(s.style===8)O(col,0,-13,23);O(peau,0,-13,17);
+if(s.style===0){if(look===0)F(cheveux,-19,-13,-22,-34,-9,-27,-4,-40,4,-28,18,-36,17,-13,8,-22,-8,-21);if(look===1){F('#8d89a8',-19,-14,-17,-28,0,-34,17,-28,19,-14);R('#ffd23f',-4,-32,8,8,2)}if(look===2){F(cheveux,-18,-18,-14,-30,6,-33,17,-24,18,-18);R(col,8,-21,18,6,3)}if(look===3){F(cheveux,-16,-22,-10,-33,10,-33,16,-22);R(col,-18,-25,36,7,2);F(col,17,-22,28,-27,26,-15)}}
+O('#fff',-6,-11,4.5);O('#fff',7,-11,4.5);c.fillStyle=n;c.fillRect(x-6,y-13,3,5);c.fillRect(x+6,y-13,3,5);c.beginPath();c.arc(x+1,y-5,5,.3,2.8);c.stroke();
+if(s.style===1){F(col,-18,-25,-14,-38,0,-43,14,-38,18,-25);R(vet,-20,-27,40,7,3);R(col,8,-25,22,6,3)}
+if(s.style===2)F('#ffd23f',-11,-30,-13,-43,-5,-36,0,-45,5,-36,13,-43,11,-30);
+if(s.style===3){R('#2b2740',-17,-9,34,11,5);R(col,-18,-25,36,7,2);F(col,-18,-18,-14,-30,6,-33,17,-24,18,-18)}
+if(s.style===4){F(col,-10,-27,-18,-42,-13,-43,-5,-29);F(col,10,-27,18,-42,13,-43,5,-29);O(col,-16,-43,4);O(col,16,-43,4)}
+if(s.style===5){F(vet,-4,-30,-2,-48,4,-30);R('#222',-18,-18,36,9,4);R(col,-20,-28,40,6,3)}
+if(s.style===6){F(vet,-18,-24,-12,-36,0,-39,12,-36,18,-24);R(vet,-20,-25,40,6,3);R('#222',4,-16,12,9,3)}
+if(s.style===7){F('#8d89a8',-20,-25,-16,-40,0,-46,16,-40,20,-25);R('#ffd23f',-4,-44,8,8,2);F(col,-18,-18,-24,-28,-20,-12);F(col,18,-18,24,-28,20,-12)}
+if(s.style===9){c.beginPath();c.arc(x,y-13,23,0,6.29);c.strokeStyle=col;c.lineWidth=3;c.stroke();O('#ffd23f',0,-43,4)}}
 const RANGS=['Bronze','Argent','Or','Diamant','Maître'],rang=p=>Math.min(4,Math.floor(p/100));
 let classe=false,modeAvant=0;
 function lobby(){const a=cpt();el('classe').textContent='Classé : '+RANGS[rang(a.cl||0)]+' ('+(a.cl||0)+')';
@@ -123,13 +134,13 @@ el('nom').textContent=P[choisi].n+' : '+P[choisi].d;el('mode').textContent='Mode
 function panneau(titre,liste){const p=el('panneau');p.textContent='';p.style.display='flex';const h=document.createElement('h1');h.textContent=titre;p.append(h);
 for(const[t,f,sk]of[...liste,['Retour',()=>{p.style.display='none'}]]){const b=document.createElement('button');b.textContent=t;b.onclick=f;
 if(sk!==undefined){const v=document.createElement('canvas');v.width=v.height=160;v.style.cssText='width:80px;height:80px;vertical-align:middle;margin-right:12px';const c=v.getContext('2d');c.setTransform(2.2,0,0,2.2,80,88);robot(c,0,0,...(Array.isArray(sk)?sk:[choisi,sk]));b.prepend(v)}p.append(b)}}
-function boutique(){const a=cpt();panneau('Boutique de '+P[choisi].n+' : '+a.p+' $',SK.map(([n,prix],i)=>{const k=choisi+'-'+i,ok=!i||a.s.includes(k);
-return[n+' : '+((a.e[choisi]||0)===i?'équipé':ok?'équiper':prix+' $'),()=>{if(!ok){if(a.p<prix)return;a.p-=prix;a.s.push(k)}a.e[choisi]=i;sauver();lobby();boutique()},i]}))}
+function boutique(){const a=cpt();panneau('Boutique de '+P[choisi].n+' : '+a.p+' $',SK.map(([n,prix],i)=>{const k=choisi+'-'+i,ok=!i||a.s.includes(k),skin=skinDe(choisi,i);
+return[skin.n+' : '+((a.e[choisi]||0)===i?'équipé':ok?'équiper':prix+' $'),()=>{if(!ok){if(a.p<prix)return;a.p-=prix;a.s.push(k)}a.e[choisi]=i;sauver();lobby();boutique()},[choisi,i]]}))}
 function route(){const a=cpt();panneau('Route des trophées',ROUTE.map(([t,p],i)=>[t+' trophées : '+p+' $'+(a.r.includes(i)?' (pris)':a.t>=t?' (récupérer)':''),()=>{if(a.t>=t&&!a.r.includes(i)){a.r.push(i);a.p+=p;sauver();lobby();route()}}]))}
 const PASS=[50,100,'0-1',100,150,'1-2',200,250,'2-3',500];
 function passe(){const a=cpt();a.x=a.x||0;a.pr=a.pr||[];
 panneau('Pass de combat : '+a.x+' XP',PASS.map((g,i)=>{const besoin=(i+1)*100,skin=typeof g==='string',[h,k]=skin?g.split('-').map(Number):[];
-const nom=skin?'tenue '+SK[k][0]+' de '+P[h].n:g+' $';
+const nom=skin?'tenue '+skinDe(h,k).n+' de '+P[h].n:g+' $';
 return['Palier '+(i+1)+' ('+besoin+' XP) : '+nom+(a.pr.includes(i)?' (pris)':a.x>=besoin?' (récupérer)':''),()=>{if(a.x<besoin||a.pr.includes(i))return;a.pr.push(i);if(!skin)a.p+=g;else if(a.s.includes(g))a.p+=150;else a.s.push(g);sauver();lobby();passe()}]}))}
 const FICHE=P.map((h,i)=>[h.at?.l||h.d,['éclairs tout autour','grosse boule qui traverse tout','3 lasers à travers les murs','saut et frappe tout autour'][i%4],['bond','bombe','gros tir','bond et soin'][i%4]]);
 function heros(){const a=cpt(),p=el('panneau');p.textContent='';p.style.display='flex';const h=document.createElement('h1');h.textContent='60 héros — fiches de spécificité';p.append(h);const grille=document.createElement('div');grille.id='grilleHeros';
@@ -138,10 +149,15 @@ const portrait=document.createElement('canvas');portrait.className='portraitHero
 const badge=document.createElement('span');badge.className='badgeHero';badge.textContent='★';const nom=document.createElement('div');nom.className='nomHero';nom.textContent=hero.n;
 carte.append(portrait,badge,nom);carte.onclick=()=>fiche(i);grille.append(carte)});
 p.append(grille);const retour=document.createElement('button');retour.textContent='Retour';retour.onclick=()=>p.style.display='none';p.append(retour)}
-function fiche(i){const h=P[i],[att,sup,gad]=FICHE[i];
-panneau(h.n,[['Choisir',()=>{choisi=i;lobby();el('panneau').style.display='none'},[i,cpt().e[i]||0]],['Tous les héros',heros]]);
-const b=el('panneau').querySelector('button');b.style.background='#ffd500';b.style.color='#0d0926';
-for(const t of['Vie : '+h.pv,'Vitesse : '+h.v,'Attaque : '+att+' ('+h.deg+' dégâts par tir, portée '+h.port+')','Super : '+sup,'Gadget : '+gad]){const q=document.createElement('p');q.textContent=t;b.before(q)}}
+function fiche(i){const h=P[i],[att,sup,gad]=FICHE[i],a=cpt(),p=el('panneau');a.e=a.e||[];a.s=a.s||[];p.textContent='';p.style.display='flex';
+const titre=document.createElement('h1');titre.textContent=h.n+' — 10 skins';p.append(titre);
+for(const t of['Vie : '+h.pv,'Vitesse : '+h.v,'Attaque : '+att+' ('+h.deg+' dégâts par tir, portée '+h.port+')','Super : '+sup,'Gadget : '+gad]){const q=document.createElement('p');q.textContent=t;p.append(q)}
+const choisir=document.createElement('button');choisir.textContent='Choisir ce héros';choisir.style.background='#ffd500';choisir.style.color='#0d0926';choisir.onclick=()=>{choisi=i;lobby();p.style.display='none'};p.append(choisir);
+const grille=document.createElement('div');grille.id='grilleSkins';p.append(grille);
+for(let k=0;k<10;k++){const skin=skinDe(i,k),cle=i+'-'+k,possede=k===0||a.s.includes(cle),equipe=(a.e[i]||0)===k,carte=document.createElement('article');carte.className='carteSkin'+(equipe?' selectionne':'');
+const portrait=document.createElement('canvas');portrait.width=180;portrait.height=140;const pc=portrait.getContext('2d');pc.setTransform(1.8,0,0,1.8,90,82);robot(pc,0,0,i,k);
+const nom=document.createElement('div');nom.className='nomSkin';nom.textContent=skin.n;const b=document.createElement('button');b.textContent=equipe?'Équipé':possede?'Équiper':SK[k][1]+' $';b.onclick=()=>{if(!possede){if(a.p<SK[k][1])return;a.p-=SK[k][1];a.s.push(cle)}a.e[i]=k;sauver();lobby();fiche(i)};carte.append(portrait,nom,b);grille.append(carte)}
+const retour=document.createElement('button');retour.textContent='Tous les héros';retour.onclick=heros;p.append(retour)}
 function comptes(){panneau('Comptes',Object.keys(S.c).map(n=>[n+' : '+S.c[n].t+' trophées',()=>{S.a=n;sauver();lobby();comptes()}]));
 const i=document.createElement('input');i.placeholder='Pseudo du nouveau compte';i.maxLength=14;const b=document.createElement('button');b.textContent='Créer le compte';
 b.onclick=()=>{const n=i.value.trim();if(n&&n!=='__proto__'){S.a=n;cpt();sauver();lobby();comptes()}};el('panneau').append(i,b)}
