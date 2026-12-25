@@ -107,6 +107,32 @@ input{font:inherit;padding:10px;border-radius:12px;width:min(80%,290px);user-sel
 #jouerClasse{position:absolute;right:18px;bottom:18px;background:#ffd500;color:#0d0926;font-size:1.4rem;padding:14px 30px;border:3px solid #0d0926;z-index:3}
 @media(max-width:800px){#classeLateral{width:130px;padding:8px}#badgeClasse{width:130px;height:130px}#logoClasse{font-size:1.3rem}#tousRangs{right:140px}}
 #passProCarte strong{color:#ffd21f}#passProCarte span{font-size:.8rem}
+
+#passClasseEcran{position:absolute;inset:0;display:flex;background:#101b0d;color:#fff;overflow:hidden}
+#passProLateral{width:220px;background:linear-gradient(180deg,#ffd21f,#f39c12);color:#0d0926;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:2}
+#passProLateral h1{margin:0;font-size:1.8rem}
+#passProLateral canvas{width:140px;height:160px;background:#ffdf6b;border:3px solid #0d0926;border-radius:16px}
+#passProActiver{background:#38e8c6;color:#0d0926;border:3px solid #0d0926;font-size:1.1rem;padding:12px;width:100%}
+#passProPrincipal{flex:1;background:linear-gradient(135deg,#124ea6,#071b4d);padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+#passProHeader{display:flex;align-items:center;gap:10px}
+#passProHeader h2{margin:0;color:#ffd21f}
+#passProProgression{height:18px;background:#0d0926;border-radius:10px;overflow:hidden;border:2px solid #fff;flex:1}
+#passProProgression div{height:100%;background:#38e8c6}
+#passProXP,#passProNiveau{color:#ffd21f;font-size:.8rem}
+#fermerPassPro,#retourPassPro{width:38px;height:38px;padding:0;border-radius:50%;background:#ff5a4d;color:#fff;border:2px solid #0d0926}
+#passProGrille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cartePassPro{position:relative;background:#1d5cff;border:3px solid #0d0926;border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:130px;cursor:pointer}
+.cartePassPro.verrouille{filter:grayscale(.7);opacity:.65;cursor:default}
+.cartePassPro.reclame{outline:3px solid #38e8c6}
+.cartePassPro canvas{width:100%;height:80px;background:#0b2d68;border-radius:8px}
+.visuelBoite{font-size:2.5rem}
+.nomRecompense{font-size:.75rem;text-align:center;color:#ffd21f}
+.etatRecompense{position:absolute;top:4px;right:6px;font-size:1.2rem}
+#passProNiveaux{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#passProNiveaux span{background:#0d0926aa;border:1px solid #5db9ff;border-radius:8px;padding:4px 8px;font-size:.7rem}
+#passProNiveaux span.actif{background:#38e8c6;color:#0d0926}
+#ouvrirBoitePro{background:#ffd500;color:#0d0926;border:3px solid #0d0926;padding:10px}
+@media(max-width:800px){#passProLateral{width:150px;padding:8px}#passProGrille{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -198,11 +224,14 @@ panneau('Pass de combat : '+a.x+' XP',PASS.map((g,i)=>{const besoin=(i+1)*100,bo
 const nom=boite?'Boîte à skins':skin?'tenue '+skinDe(h,k).n+' de '+P[h].n:g+' $';
 return['Palier '+(i+1)+' ('+besoin+' XP) : '+nom+(a.pr.includes(i)?' (pris)':a.x>=besoin?' (récupérer)':''),()=>{if(a.x<besoin||a.pr.includes(i))return;a.pr.push(i);if(boite)a.caisses++;else if(!skin)a.p+=g;else if(a.s.includes(g))a.p+=150;else a.s.push(g);sauver();lobby();passe()}]}));
 const ouvrir=document.createElement('button');ouvrir.textContent='Ouvrir une boîte ('+a.caisses+')';ouvrir.disabled=!a.caisses;ouvrir.onclick=()=>ouvrirBoite(false);el('panneau').append(ouvrir)}
-function passeClasse(){const a=cpt();a.xc=a.xc||0;a.pc=a.pc||[];a.s=a.s||[];a.caissesPro=a.caissesPro||0;
-panneau('Battle Pass Classé : '+(a.xc||0)+' XP',PASS_CLASSÉ.map((g,i)=>{const besoin=(i+1)*100,boite=g==='boîtePro',skin=typeof g==='string'&&!boite,[h,k]=skin?g.split('-').map(Number):[];
-const nom=boite?'Boîte Pro à skins':skin?'tenue '+skinDe(h,k).n+' de '+P[h].n:g+' $';
-return['Palier '+(i+1)+' ('+besoin+' XP) : '+nom+(a.pc.includes(i)?' (pris)':a.xc>=besoin?' (récupérer)':''),()=>{if(a.xc<besoin||a.pc.includes(i))return;a.pc.push(i);if(boite)a.caissesPro++;else if(!skin)a.p+=g;else if(a.s.includes(g))a.p+=150;else a.s.push(g);sauver();lobby();passeClasse()}]}));
-const ouvrir=document.createElement('button');ouvrir.textContent='Ouvrir une boîte Pro ('+a.caissesPro+')';ouvrir.disabled=!a.caissesPro;ouvrir.onclick=()=>ouvrirBoite(true);el('panneau').append(ouvrir)}
+function passeClasse(){const a=cpt(),p=el('panneau');a.xc=a.xc||0;a.pc=a.pc||[];a.s=a.s||[];a.caissesPro=a.caissesPro||0;p.textContent='';p.style.display='flex';const ajouter=(parent,tag,id,texte)=>{const e=document.createElement(tag);if(id)e.id=id;if(texte!=null)e.textContent=texte;parent.append(e);return e};
+const ecran=ajouter(p,'div','passClasseEcran'),lateral=ajouter(ecran,'aside','passProLateral'),principal=ajouter(ecran,'main','passProPrincipal');
+ajouter(lateral,'h1',null,'PRO PASS');ajouter(lateral,'p',null,'Saison 1');const portrait=ajouter(lateral,'canvas');portrait.width=180;portrait.height=160;const pc=portrait.getContext('2d');pc.setTransform(2,0,0,2,90,95);robot(pc,0,0,choisi,a.e[choisi]||0);ajouter(lateral,'strong',null,'MAX');const activer=ajouter(lateral,'button','passProActiver',a.passProActif?'ACTIVÉ':'ACTIVER');activer.onclick=()=>{a.passProActif=true;sauver();passeClasse()};
+const header=ajouter(principal,'div','passProHeader'),retour=ajouter(header,'button','retourPassPro','←');ajouter(header,'h2',null,'RANKED');const progression=ajouter(header,'div','passProProgression'),remplissage=ajouter(progression,'div');remplissage.style.width=Math.min(100,(a.xc%200)/2)+'%';ajouter(header,'span','passProXP',(a.xc%200)+' / 200 XP');ajouter(header,'span','passProNiveau',Math.floor(a.xc/100)+1);const fermer=ajouter(header,'button','fermerPassPro','×');retour.onclick=fermer.onclick=()=>ecranClasses();
+const grille=ajouter(principal,'div','passProGrille');PASS_CLASSÉ.forEach((g,i)=>{const besoin=(i+1)*100,boite=g==='boîtePro',skin=typeof g==='string'&&!boite,[h,k]=skin?g.split('-').map(Number):[],pris=a.pc.includes(i),accessible=a.xc>=besoin&&!pris,carte=ajouter(grille,'article');carte.className='cartePassPro'+(pris?' reclame':!accessible?' verrouille':'');const etat=ajouter(carte,'span',null,pris||accessible?'✓':'🔒');etat.className='etatRecompense';
+if(skin){const canvas=ajouter(carte,'canvas');canvas.width=140;canvas.height=100;const c=canvas.getContext('2d');c.setTransform(1.5,0,0,1.5,70,58);robot(c,0,0,h,k)}else{const visuel=ajouter(carte,'div',null,boite?'🎁':'●');visuel.className='visuelBoite'}
+const nom=ajouter(carte,'div',null,boite?'BOÎTE PRO':skin?skinDe(h,k).n:g+' $');nom.className='nomRecompense';carte.onclick=()=>{if(!accessible)return;a.pc.push(i);if(boite)a.caissesPro++;else if(!skin)a.p+=g;else if(a.s.includes(g))a.p+=150;else a.s.push(g);sauver();lobby();passeClasse()}});
+const niveaux=ajouter(principal,'div','passProNiveaux');PASS_CLASSÉ.forEach((g,i)=>{const span=ajouter(niveaux,'span',null,(i+1)+(a.pc.includes(i)?' ✓':''));if(a.pc.includes(i))span.className='actif'});const ouvrir=ajouter(principal,'button','ouvrirBoitePro','Ouvrir une boîte Pro ('+a.caissesPro+')');ouvrir.disabled=!a.caissesPro;ouvrir.onclick=()=>ouvrirBoite(true)}
 function ouvrirBoite(pro=false){const a=cpt(),cle=pro?'caissesPro':'caisses';a[cle]=a[cle]||0;a.s=a.s||[];if(a[cle]<1)return;const disponibles=[];for(let h=0;h<60;h++)for(let k=1;k<10;k++){const key=h+'-'+k;if(!a.s.includes(key))disponibles.push([h,k])}a[cle]--;if(!disponibles.length){a.p+=150;sauver();lobby();panneau('Boîte ouverte',[['Tous les skins sont possédés : +150 $',()=>{}]]);return}const[h,k]=disponibles[Math.floor(Math.random()*disponibles.length)],key=h+'-'+k;a.s.push(key);a.e[h]=k;sauver();lobby();panneau('Boîte ouverte !',[[P[h].n+' — '+skinDe(h,k).n+' ajouté',()=>{},[h,k]],['Fermer',()=>{el('panneau').style.display='none'}]])}
 const FICHE=P.map((h,i)=>[h.at?.l||h.d,['éclairs tout autour','grosse boule qui traverse tout','3 lasers à travers les murs','saut et frappe tout autour'][i%4],['bond','bombe','gros tir','bond et soin'][i%4]]);
 function heros(){const a=cpt(),p=el('panneau');p.textContent='';p.style.display='flex';const h=document.createElement('h1');h.textContent='60 héros — fiches de spécificité';p.append(h);const grille=document.createElement('div');grille.id='grilleHeros';
