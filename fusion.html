@@ -154,6 +154,7 @@ input{font:inherit;padding:10px;border-radius:12px;width:min(80%,290px);user-sel
 #shopTabs{display:flex;justify-content:space-around;gap:8px;padding:10px;background:#0d0926;z-index:2}
 #shopTabs button{width:auto;flex:1;font-size:.8rem;padding:8px;background:#3b2f7d;color:#fff;border:2px solid #0d0926}
 @media(max-width:800px){#shopOffres article{min-width:180px}#shopTop span{font-size:.75rem}}
+#shopQuotidien button{margin-top:0}#reclamerCadeau{background:#ffd500;color:#0d0926}
 </style>
 </head>
 <body>
@@ -200,7 +201,8 @@ b10=[[930,200,140,260],[1540,930,260,140],[930,1540,140,260],[200,930,260,140],[
 let cristaux=[],cristalTemps=120,razzia=[],razziaTemps=150,boites=[],messageJeu='',messageTemps=0;
 let J=[],B=[],morts=[],balle=null,score=[0,0],moi,jeu=false,zone,L,H,ech,touches={},gauche=null,droite=null,choisi=0,mode=0;
 let S={a:'Joueur',c:{}};try{S=JSON.parse(localStorage.getItem('arene'))||S}catch(e){}
-const cpt=()=>{if(!S.c[S.a]){let t=0;try{if(S.a==='Joueur')t=+localStorage.getItem('trophees')||0}catch(e){}S.c[S.a]={t,p:0,s:[],e:Array(60).fill(0),r:[],xc:0,pc:[],caisses:0,caissesPro:0}}return S.c[S.a]};
+const cpt=()=>{if(!S.c[S.a]){let t=0;try{if(S.a==='Joueur')t=+localStorage.getItem('trophees')||0}catch(e){}S.c[S.a]={t,p:0,s:[],e:Array(60).fill(0),r:[],xc:0,pc:[],caisses:0,caissesPro:0,dernierCadeau:''}}return S.c[S.a]};
+const dateDuJour=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const sauver=()=>{try{localStorage.setItem('arene',JSON.stringify(S))}catch(e){}};
 function taille(){const r=devicePixelRatio||1;L=cv.clientWidth;H=cv.clientHeight;cv.width=L*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);ech=Math.max(L,H)/900}
 addEventListener('resize',taille);taille();
@@ -235,12 +237,13 @@ el('nom').textContent=P[choisi].n+' : '+P[choisi].d;el('mode').textContent='Mode
 function panneau(titre,liste){const p=el('panneau');p.textContent='';p.style.display='flex';const h=document.createElement('h1');h.textContent=titre;p.append(h);
 for(const[t,f,sk]of[...liste,['Retour',()=>{p.style.display='none'}]]){const b=document.createElement('button');b.textContent=t;b.onclick=f;
 if(sk!==undefined){const v=document.createElement('canvas');v.width=v.height=160;v.style.cssText='width:80px;height:80px;vertical-align:middle;margin-right:12px';const c=v.getContext('2d');c.setTransform(2.2,0,0,2.2,80,88);robot(c,0,0,...(Array.isArray(sk)?sk:[choisi,sk]));b.prepend(v)}p.append(b)}}
+function reclamerCadeauQuotidien(){const a=cpt();if(a.dernierCadeau===dateDuJour())return;a.dernierCadeau=dateDuJour();a.p+=100;a.x=(a.x||0)+50;a.caisses=(a.caisses||0)+1;sauver();lobby();boutique()}
 function boutique(){const a=cpt(),p=el('panneau');a.s=a.s||[];p.textContent='';p.style.display='flex';const ajouter=(parent,tag,id,texte)=>{const e=document.createElement(tag);if(id)e.id=id;if(texte!=null)e.textContent=texte;parent.append(e);return e},portrait=(parent,hero,skin)=>{const canvas=ajouter(parent,'canvas');canvas.width=160;canvas.height=140;const c=canvas.getContext('2d');c.setTransform(1.6,0,0,1.6,80,82);robot(c,0,0,hero,skin);return canvas};
 const ecran=ajouter(p,'div','shopEcran'),top=ajouter(ecran,'header','shopTop'),retour=ajouter(top,'button','shopRetour','←');ajouter(top,'h1',null,'SHOP');ajouter(top,'span','shopTrophees','◆ '+a.t);ajouter(top,'span','shopArgent','● '+a.p);ajouter(top,'span','shopXP','✦ '+(a.x||0));const home=ajouter(top,'button','shopHome','⌂');retour.onclick=home.onclick=()=>{p.style.display='none';lobby()};
 const principal=ajouter(ecran,'main','shopPrincipal'),offres=ajouter(principal,'div','shopOffres'),promo=ajouter(offres,'article','shopPromo');ajouter(promo,'h2',null,'COMPTES');ajouter(promo,'p',null,'Rejoins ton compte pour garder tes skins');portrait(promo,choisi,a.e[choisi]||0);const connecter=ajouter(promo,'button',null,'CONNECTER');connecter.onclick=comptes;
 const pack=ajouter(offres,'article','shopPack');ajouter(pack,'h2',null,'PACK SKINS');ajouter(pack,'p',null,'10 skins pour '+P[choisi].n);ajouter(pack,'div','shopBoxIcon','🎁');const voir=ajouter(pack,'button',null,'VOIR LES SKINS');voir.onclick=()=>fiche(choisi);
 const offre=ajouter(offres,'article','shopOffre'),skinIndex=a.e[choisi]||0,skin=skinDe(choisi,skinIndex);ajouter(offre,'h2',null,'OFFRE SPÉCIALE');portrait(offre,choisi,skinIndex);ajouter(offre,'p',null,skin.n);const prix=SK[skinIndex][1],cle=choisi+'-'+skinIndex,possede=skinIndex===0||a.s.includes(cle),acheter=ajouter(offre,'button','shopAcheter',(a.e[choisi]===skinIndex?'ÉQUIPÉ':possede?'ÉQUIPER':prix+' $'));acheter.onclick=()=>{if(!possede){if(a.p<prix)return;a.p-=prix;a.s.push(cle)}a.e[choisi]=skinIndex;sauver();lobby();boutique()};
-const quotidien=ajouter(offres,'article','shopQuotidien');ajouter(quotidien,'h2',null,'BOÎTE QUOTIDIENNE');ajouter(quotidien,'p',null,(a.caisses||0)+' boîte(s)');const ouvrir=ajouter(quotidien,'button',null,'OUVRIR');ouvrir.disabled=!a.caisses;ouvrir.onclick=()=>ouvrirBoite(false);
+const quotidien=ajouter(offres,'article','shopQuotidien'),cadeauDisponible=a.dernierCadeau!==dateDuJour();ajouter(quotidien,'h2',null,'CADEAU QUOTIDIEN');ajouter(quotidien,'p',null,cadeauDisponible?'Récompense disponible !':'Reviens demain');const reclamer=ajouter(quotidien,'button','reclamerCadeau',cadeauDisponible?'RÉCLAMER':'CLAIMED');reclamer.disabled=!cadeauDisponible;reclamer.onclick=reclamerCadeauQuotidien;ajouter(quotidien,'p',null,(a.caisses||0)+' boîte(s)');const ouvrir=ajouter(quotidien,'button',null,'OUVRIR');ouvrir.disabled=!a.caisses;ouvrir.onclick=()=>ouvrirBoite(false);
 const tabs=ajouter(ecran,'nav','shopTabs');[['OFFRES',()=>boutique()],['QUOTIDIEN',()=>boutique()],['SKINS',()=>fiche(choisi)],['RESSOURCES',()=>route()]].forEach(([nom,action])=>{const b=ajouter(tabs,'button',null,nom);b.onclick=action})}
 function route(){const a=cpt();panneau('Route des trophées',ROUTE.map(([t,p],i)=>[t+' trophées : '+p+' $'+(a.r.includes(i)?' (pris)':a.t>=t?' (récupérer)':''),()=>{if(a.t>=t&&!a.r.includes(i)){a.r.push(i);a.p+=p;sauver();lobby();route()}}]))}
 const PASS=[50,100,'0-1',100,150,'1-2',200,250,'2-3',500,'boîte','3-4','boîte','4-5','boîte','5-6'];
