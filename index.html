@@ -153,7 +153,7 @@ b10=[[930,200,140,260],[1540,930,260,140],[930,1540,140,260],[200,930,260,140],[
 let cristaux=[],cristalTemps=120,razzia=[],razziaTemps=150,boites=[],messageJeu='',messageTemps=0;
 let J=[],B=[],morts=[],balle=null,score=[0,0],moi,jeu=false,zone,L,H,ech,touches={},gauche=null,droite=null,choisi=0,mode=0;
 let S={a:'Joueur',c:{}};try{S=JSON.parse(localStorage.getItem('arene'))||S}catch(e){}
-const cpt=()=>{if(!S.c[S.a]){let t=0;try{if(S.a==='Joueur')t=+localStorage.getItem('trophees')||0}catch(e){}S.c[S.a]={t,p:0,s:[],e:Array(60).fill(0),r:[],xc:0,pc:[]}}return S.c[S.a]};
+const cpt=()=>{if(!S.c[S.a]){let t=0;try{if(S.a==='Joueur')t=+localStorage.getItem('trophees')||0}catch(e){}S.c[S.a]={t,p:0,s:[],e:Array(60).fill(0),r:[],xc:0,pc:[],caisses:0,caissesPro:0}}return S.c[S.a]};
 const sauver=()=>{try{localStorage.setItem('arene',JSON.stringify(S))}catch(e){}};
 function taille(){const r=devicePixelRatio||1;L=cv.clientWidth;H=cv.clientHeight;cv.width=L*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);ech=Math.max(L,H)/900}
 addEventListener('resize',taille);taille();
@@ -191,13 +191,19 @@ if(sk!==undefined){const v=document.createElement('canvas');v.width=v.height=160
 function boutique(){const a=cpt();panneau('Boutique de '+P[choisi].n+' : '+a.p+' $',SK.map(([n,prix],i)=>{const k=choisi+'-'+i,ok=!i||a.s.includes(k),skin=skinDe(choisi,i);
 return[skin.n+' : '+((a.e[choisi]||0)===i?'équipé':ok?'équiper':prix+' $'),()=>{if(!ok){if(a.p<prix)return;a.p-=prix;a.s.push(k)}a.e[choisi]=i;sauver();lobby();boutique()},[choisi,i]]}))}
 function route(){const a=cpt();panneau('Route des trophées',ROUTE.map(([t,p],i)=>[t+' trophées : '+p+' $'+(a.r.includes(i)?' (pris)':a.t>=t?' (récupérer)':''),()=>{if(a.t>=t&&!a.r.includes(i)){a.r.push(i);a.p+=p;sauver();lobby();route()}}]))}
-const PASS=[50,100,'0-1',100,150,'1-2',200,250,'2-3',500];
-const PASS_CLASSÉ=[100,150,200,250,300,400,500,750];
-function passe(){const a=cpt();a.x=a.x||0;a.pr=a.pr||[];
-panneau('Pass de combat : '+a.x+' XP',PASS.map((g,i)=>{const besoin=(i+1)*100,skin=typeof g==='string',[h,k]=skin?g.split('-').map(Number):[];
-const nom=skin?'tenue '+skinDe(h,k).n+' de '+P[h].n:g+' $';
-return['Palier '+(i+1)+' ('+besoin+' XP) : '+nom+(a.pr.includes(i)?' (pris)':a.x>=besoin?' (récupérer)':''),()=>{if(a.x<besoin||a.pr.includes(i))return;a.pr.push(i);if(!skin)a.p+=g;else if(a.s.includes(g))a.p+=150;else a.s.push(g);sauver();lobby();passe()}]}))}
-function passeClasse(){const a=cpt();a.xc=a.xc||0;a.pc=a.pc||[];panneau('Battle Pass Classé : '+(a.xc||0)+' XP',PASS_CLASSÉ.map((g,i)=>{const besoin=(i+1)*100,pris=a.pc.includes(i);return['Palier '+(i+1)+' ('+besoin+' XP) : '+g+' $'+(pris?' (pris)':a.xc>=besoin?' (récupérer)':''),()=>{if(a.xc<besoin||pris)return;a.pc.push(i);a.p+=g;sauver();lobby();passeClasse()}]}))}
+const PASS=[50,100,'0-1',100,150,'1-2',200,250,'2-3',500,'boîte','3-4','boîte','4-5','boîte','5-6'];
+const PASS_CLASSÉ=[100,150,200,250,300,400,500,750,'boîtePro','0-7','boîtePro','1-8','boîtePro','2-9','boîtePro','3-1'];
+function passe(){const a=cpt();a.x=a.x||0;a.pr=a.pr||[];a.s=a.s||[];a.caisses=a.caisses||0;
+panneau('Pass de combat : '+a.x+' XP',PASS.map((g,i)=>{const besoin=(i+1)*100,boite=g==='boîte',skin=typeof g==='string'&&!boite,[h,k]=skin?g.split('-').map(Number):[];
+const nom=boite?'Boîte à skins':skin?'tenue '+skinDe(h,k).n+' de '+P[h].n:g+' $';
+return['Palier '+(i+1)+' ('+besoin+' XP) : '+nom+(a.pr.includes(i)?' (pris)':a.x>=besoin?' (récupérer)':''),()=>{if(a.x<besoin||a.pr.includes(i))return;a.pr.push(i);if(boite)a.caisses++;else if(!skin)a.p+=g;else if(a.s.includes(g))a.p+=150;else a.s.push(g);sauver();lobby();passe()}]}));
+const ouvrir=document.createElement('button');ouvrir.textContent='Ouvrir une boîte ('+a.caisses+')';ouvrir.disabled=!a.caisses;ouvrir.onclick=()=>ouvrirBoite(false);el('panneau').append(ouvrir)}
+function passeClasse(){const a=cpt();a.xc=a.xc||0;a.pc=a.pc||[];a.s=a.s||[];a.caissesPro=a.caissesPro||0;
+panneau('Battle Pass Classé : '+(a.xc||0)+' XP',PASS_CLASSÉ.map((g,i)=>{const besoin=(i+1)*100,boite=g==='boîtePro',skin=typeof g==='string'&&!boite,[h,k]=skin?g.split('-').map(Number):[];
+const nom=boite?'Boîte Pro à skins':skin?'tenue '+skinDe(h,k).n+' de '+P[h].n:g+' $';
+return['Palier '+(i+1)+' ('+besoin+' XP) : '+nom+(a.pc.includes(i)?' (pris)':a.xc>=besoin?' (récupérer)':''),()=>{if(a.xc<besoin||a.pc.includes(i))return;a.pc.push(i);if(boite)a.caissesPro++;else if(!skin)a.p+=g;else if(a.s.includes(g))a.p+=150;else a.s.push(g);sauver();lobby();passeClasse()}]}));
+const ouvrir=document.createElement('button');ouvrir.textContent='Ouvrir une boîte Pro ('+a.caissesPro+')';ouvrir.disabled=!a.caissesPro;ouvrir.onclick=()=>ouvrirBoite(true);el('panneau').append(ouvrir)}
+function ouvrirBoite(pro=false){const a=cpt(),cle=pro?'caissesPro':'caisses';a[cle]=a[cle]||0;a.s=a.s||[];if(a[cle]<1)return;const disponibles=[];for(let h=0;h<60;h++)for(let k=1;k<10;k++){const key=h+'-'+k;if(!a.s.includes(key))disponibles.push([h,k])}a[cle]--;if(!disponibles.length){a.p+=150;sauver();lobby();panneau('Boîte ouverte',[['Tous les skins sont possédés : +150 $',()=>{}]]);return}const[h,k]=disponibles[Math.floor(Math.random()*disponibles.length)],key=h+'-'+k;a.s.push(key);a.e[h]=k;sauver();lobby();panneau('Boîte ouverte !',[[P[h].n+' — '+skinDe(h,k).n+' ajouté',()=>{},[h,k]],['Fermer',()=>{el('panneau').style.display='none'}]])}
 const FICHE=P.map((h,i)=>[h.at?.l||h.d,['éclairs tout autour','grosse boule qui traverse tout','3 lasers à travers les murs','saut et frappe tout autour'][i%4],['bond','bombe','gros tir','bond et soin'][i%4]]);
 function heros(){const a=cpt(),p=el('panneau');p.textContent='';p.style.display='flex';const h=document.createElement('h1');h.textContent='60 héros — fiches de spécificité';p.append(h);const grille=document.createElement('div');grille.id='grilleHeros';
 P.forEach((hero,i)=>{const carte=document.createElement('article');carte.className='carteHero'+(choisi===i?' selectionne':'');carte.title='Voir les spécificités de '+hero.n;
