@@ -45,11 +45,12 @@ input{font:inherit;padding:10px;border-radius:12px;width:min(80%,290px);user-sel
 #panneau{background:linear-gradient(135deg,#071b4d,#124ea6 55%,#071b4d)}
 #panneau::before{content:"🏆  🏆  🏆  🏆  🏆  🏆  🏆  🏆  🏆  🏆  🏆  🏆";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-size:72px;line-height:1.8;opacity:.10;pointer-events:none;text-align:center}
 #panneau>*{position:relative;z-index:1}
-#grilleHeros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,1200px)}
-.carteHero{background:#0b2d68cc;border:2px solid #5db9ff;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 20px #0005}
-.carteHero h2{margin:0;color:#ffd21f;font-size:1.15rem}
-.carteHero p{margin:0;max-width:none;font-size:.82rem;text-align:left}
-.carteHero button{margin-top:auto;width:100%;padding:8px}
+#grilleHeros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:min(100%,1200px)}
+.carteHero{position:relative;background:linear-gradient(180deg,#ffb52e 0%,#f07835 55%,#d94b3c 100%);border:3px solid #0d0926;border-radius:10px;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 6px 20px #0005;aspect-ratio:4/3}
+.carteHero.selectionne{outline:4px solid #ffd21f}
+.portraitHero{display:block;width:100%;height:100%}
+.badgeHero{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:#ff5a4d;border:3px solid #0d0926;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}
+.nomHero{position:absolute;left:0;right:0;bottom:0;background:#050508;color:#ffd21f;text-align:center;font-size:1.1rem;padding:6px 4px;letter-spacing:1px}
 </style>
 </head>
 <body>
@@ -131,10 +132,11 @@ panneau('Pass de combat : '+a.x+' XP',PASS.map((g,i)=>{const besoin=(i+1)*100,sk
 const nom=skin?'tenue '+SK[k][0]+' de '+P[h].n:g+' $';
 return['Palier '+(i+1)+' ('+besoin+' XP) : '+nom+(a.pr.includes(i)?' (pris)':a.x>=besoin?' (récupérer)':''),()=>{if(a.x<besoin||a.pr.includes(i))return;a.pr.push(i);if(!skin)a.p+=g;else if(a.s.includes(g))a.p+=150;else a.s.push(g);sauver();lobby();passe()}]}))}
 const FICHE=P.map((h,i)=>[h.at?.l||h.d,['éclairs tout autour','grosse boule qui traverse tout','3 lasers à travers les murs','saut et frappe tout autour'][i%4],['bond','bombe','gros tir','bond et soin'][i%4]]);
-function heros(){const p=el('panneau');p.textContent='';p.style.display='flex';const h=document.createElement('h1');h.textContent='60 héros — fiches de spécificité';p.append(h);const grille=document.createElement('div');grille.id='grilleHeros';
-P.forEach((hero,i)=>{const carte=document.createElement('article');carte.className='carteHero';const titre=document.createElement('h2');titre.textContent=(i+1)+'. '+hero.n;carte.append(titre);
-for(const[label,texte]of[['Attaque',FICHE[i][0]],['Super',FICHE[i][1]],['Gadget',FICHE[i][2]],['Stats','Vie '+hero.pv+' · Vitesse '+hero.v+' · Dégâts '+hero.deg]]){const q=document.createElement('p');q.textContent=label+' : '+texte;carte.append(q)}
-const b=document.createElement('button');b.textContent=choisi===i?'Sélectionné':'Choisir';b.onclick=()=>{choisi=i;lobby();p.style.display='none'};carte.append(b);grille.append(carte)});
+function heros(){const a=cpt(),p=el('panneau');p.textContent='';p.style.display='flex';const h=document.createElement('h1');h.textContent='60 héros — fiches de spécificité';p.append(h);const grille=document.createElement('div');grille.id='grilleHeros';
+P.forEach((hero,i)=>{const carte=document.createElement('article');carte.className='carteHero'+(choisi===i?' selectionne':'');carte.title='Voir les spécificités de '+hero.n;
+const portrait=document.createElement('canvas');portrait.className='portraitHero';portrait.width=300;portrait.height=220;const pc=portrait.getContext('2d');pc.setTransform(2.4,0,0,2.4,150,125);robot(pc,0,0,i,a.e[i]||0);
+const badge=document.createElement('span');badge.className='badgeHero';badge.textContent='★';const nom=document.createElement('div');nom.className='nomHero';nom.textContent=hero.n;
+carte.append(portrait,badge,nom);carte.onclick=()=>fiche(i);grille.append(carte)});
 p.append(grille);const retour=document.createElement('button');retour.textContent='Retour';retour.onclick=()=>p.style.display='none';p.append(retour)}
 function fiche(i){const h=P[i],[att,sup,gad]=FICHE[i];
 panneau(h.n,[['Choisir',()=>{choisi=i;lobby();el('panneau').style.display='none'},[i,cpt().e[i]||0]],['Tous les héros',heros]]);
